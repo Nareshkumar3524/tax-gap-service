@@ -7,7 +7,7 @@ A Spring Boot backend service for tax auditors to verify financial transactions,
 - **Java 17**
 - **Spring Boot 3.2.x**
 - **Spring Data JPA / Hibernate**
-- **H2 / PostgreSQL** (configurable RDBMS)
+- **H2 / MySQl** (configurable RDBMS)
 - **Maven**
 
 ## Prerequisites
@@ -35,7 +35,7 @@ mvn spring-boot:run
 
 Application runs at: **http://localhost:8080**
 
-### 3. Run with PostgreSQL
+### 3. Run with MySQl
 
 Create a database:
 
@@ -71,9 +71,9 @@ mvn spring-boot:run
   User: `sa`  
   Password: (empty)
 
-### PostgreSQL
+### MYSQl
 
-1. Install PostgreSQL and create database `taxgap`.
+1. Install MYSQL and create database `taxgap`.
 2. Configure `spring.datasource.*` as above.
 3. Tables are auto-created on startup (`spring.jpa.hibernate.ddl-auto=update`).
 
