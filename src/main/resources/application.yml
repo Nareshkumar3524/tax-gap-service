@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: tax-gap-service
+  datasource:
+    url: jdbc:h2:mem:taxgap;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.taxgap: DEBUG
+    org.hibernate.SQL: INFO

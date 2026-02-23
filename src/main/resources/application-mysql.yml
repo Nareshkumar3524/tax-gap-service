@@ -1,0 +1,15 @@
+# Activate with: spring.profiles.active=mysql
+# Ensure MySQL DB exists and scripts/01_schema.sql + 02_seed_tax_rules.sql have been run.
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/taxgap?useUnicode=true&characterEncoding=utf8
+    username: root
+    password: your_password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: validate
+  sql:
+    init:
+      mode: never

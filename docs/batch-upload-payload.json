@@ -1,0 +1,49 @@
+{
+  "transactions": [
+    {
+      "transactionId": "TX001",
+      "date": "2024-01-15",
+      "customerId": "CUST001",
+      "amount": 10000.00,
+      "taxRate": 0.18,
+      "reportedTax": 1800.00,
+      "transactionType": "SALE"
+    },
+    {
+      "transactionId": "TX002",
+      "date": "2024-01-16",
+      "customerId": "CUST002",
+      "amount": 5000.00,
+      "taxRate": 0.12,
+      "reportedTax": 600.00,
+      "transactionType": "SALE"
+    },
+    {
+      "transactionId": "TX003",
+      "date": "2024-01-17",
+      "customerId": "CUST001",
+      "amount": 2000.00,
+      "taxRate": 0.18,
+      "reportedTax": 360.00,
+      "transactionType": "REFUND"
+    },
+    {
+      "transactionId": "TX004",
+      "date": "2024-01-18",
+      "customerId": "CUST003",
+      "amount": 150000.00,
+      "taxRate": 0.05,
+      "reportedTax": 7500.00,
+      "transactionType": "SALE"
+    },
+    {
+      "transactionId": "TX005",
+      "date": "2024-01-19",
+      "customerId": "CUST001",
+      "amount": 500.00,
+      "taxRate": 0.18,
+      "reportedTax": null,
+      "transactionType": "EXPENSE"
+    }
+  ]
+}

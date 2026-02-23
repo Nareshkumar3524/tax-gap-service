@@ -1,0 +1,366 @@
+1.http://localhost:8080/api/v1/transactions/batch-save
+
+Http req : Post
+
+PayLoad:
+
+{
+  "transactions": [
+    {
+      "transactionId": "TX001",
+      "date": "2024-01-15",
+      "customerId": "CUST001",
+      "amount": 10000.00,
+      "taxRate": 0.18,
+      "reportedTax": 1800.00,
+      "transactionType": "SALE"
+    },
+    {
+      "transactionId": "TX002",
+      "date": "2024-01-16",
+      "customerId": "CUST002",
+      "amount": 5000.00,
+      "taxRate": 0.12,
+      "reportedTax": 600.00,
+      "transactionType": "SALE"
+    },
+    {
+      "transactionId": "TX003",
+      "date": "2024-01-17",
+      "customerId": "CUST001",
+      "amount": 2000.00,
+      "taxRate": 0.18,
+      "reportedTax": 360.00,
+      "transactionType": "REFUND"
+    },
+    {
+      "transactionId": "TX004",
+      "date": "2024-01-18",
+      "customerId": "CUST003",
+      "amount": 150000.00,
+      "taxRate": 0.05,
+      "reportedTax": 7500.00,
+      "transactionType": "SALE"
+    },
+    {
+      "transactionId": "TX005",
+      "date": "2024-01-19",
+      "customerId": "CUST001",
+      "amount": 500.00,
+      "taxRate": 0.18,
+      "reportedTax": 89.00,
+      "transactionType": "EXPENSE"
+    }
+  ]
+}
+
+Out Put:
+
+{
+    "totalReceived": 5,
+    "successCount": 5,
+    "failureCount": 0,
+    "results": [
+        {
+            "transactionId": "TX001",
+            "status": "SUCCESS",
+            "failureReasons": null
+        },
+        {
+            "transactionId": "TX002",
+            "status": "SUCCESS",
+            "failureReasons": null
+        },
+        {
+            "transactionId": "TX003",
+            "status": "SUCCESS",
+            "failureReasons": null
+        },
+        {
+            "transactionId": "TX004",
+            "status": "SUCCESS",
+            "failureReasons": null
+        },
+        {
+            "transactionId": "TX005",
+            "status": "SUCCESS",
+            "failureReasons": null
+        }
+    ]
+}
+
+// Expection List
+
+2.http://localhost:8080/api/v1/exceptions
+
+Http Req:Get
+
+OUTPUT:
+
+[
+    {
+        "id": 1,
+        "transactionId": "TX004",
+        "customerId": "CUST003",
+        "ruleName": "HIGH_VALUE_TRANSACTION",
+        "severity": "HIGH",
+        "message": "Transaction amount 150000.00 exceeds high-value threshold 100000",
+        "timestamp": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 2,
+        "transactionId": "TX004",
+        "customerId": "CUST003",
+        "ruleName": "GST_SLAB_VIOLATION",
+        "severity": "MEDIUM",
+        "message": "Amount 150000.00 exceeds slab threshold 50000 but tax rate 0.05 is lower than required 0.18",
+        "timestamp": "2026-02-23T22:24:11"
+    }
+]
+
+//3.Reports 
+http://localhost:8080/api/v1/reports/customer-tax-summary
+
+http Req :Get
+
+Out Put:
+
+[
+    {
+        "customerId": "CUST003",
+        "totalAmount": 150000.0000,
+        "totalReportedTax": 7500.0000,
+        "totalExpectedTax": 7500.0000,
+        "totalTaxGap": 0.0000,
+        "complianceScore": 100.0,
+        "totalTransactions": 1,
+        "nonCompliantTransactions": 0
+    },
+    {
+        "customerId": "CUST002",
+        "totalAmount": 5000.0000,
+        "totalReportedTax": 600.0000,
+        "totalExpectedTax": 600.0000,
+        "totalTaxGap": 0.0000,
+        "complianceScore": 100.0,
+        "totalTransactions": 1,
+        "nonCompliantTransactions": 0
+    },
+    {
+        "customerId": "CUST001",
+        "totalAmount": 12500.0000,
+        "totalReportedTax": 2249.0000,
+        "totalExpectedTax": 2250.0000,
+        "totalTaxGap": 1.0000,
+        "complianceScore": 100.0,
+        "totalTransactions": 3,
+        "nonCompliantTransactions": 0
+    }
+]
+
+
+4.http://localhost:8080/api/v1/reports/exception-summary
+
+Http req : Get
+
+Out Put:
+
+{
+    "totalExceptions": 2,
+    "countBySeverity": {
+        "MEDIUM": 1,
+        "LOW": 0,
+        "HIGH": 1
+    },
+    "countByCustomer": {
+        "CUST003": 2
+    }
+}
+
+
+// Aduit Logs
+
+5.http://localhost:8080/api/v1/audit
+
+Http req : Get
+
+Out Put :
+
+[
+    {
+        "id": 1,
+        "eventType": "INGESTION",
+        "transactionId": "TX001",
+        "detailJson": "{\"status\":\"SUCCESS\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 2,
+        "eventType": "TAX_COMPUTATION",
+        "transactionId": "TX001",
+        "detailJson": "{\"expectedTax\":1800.0000,\"complianceStatus\":\"COMPLIANT\",\"taxGap\":0.0000}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 3,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX001",
+        "detailJson": "{\"ruleKey\":\"HIGH_VALUE_TRANSACTION\",\"ruleName\":\"High-Value Transaction Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 4,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX001",
+        "detailJson": "{\"ruleKey\":\"REFUND_VALIDATION\",\"ruleName\":\"Refund Validation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 5,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX001",
+        "detailJson": "{\"ruleKey\":\"GST_SLAB_VIOLATION\",\"ruleName\":\"GST Slab Violation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 6,
+        "eventType": "INGESTION",
+        "transactionId": "TX002",
+        "detailJson": "{\"status\":\"SUCCESS\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 7,
+        "eventType": "TAX_COMPUTATION",
+        "transactionId": "TX002",
+        "detailJson": "{\"expectedTax\":600.0000,\"complianceStatus\":\"COMPLIANT\",\"taxGap\":0.0000}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 8,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX002",
+        "detailJson": "{\"ruleKey\":\"HIGH_VALUE_TRANSACTION\",\"ruleName\":\"High-Value Transaction Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 9,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX002",
+        "detailJson": "{\"ruleKey\":\"REFUND_VALIDATION\",\"ruleName\":\"Refund Validation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 10,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX002",
+        "detailJson": "{\"ruleKey\":\"GST_SLAB_VIOLATION\",\"ruleName\":\"GST Slab Violation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 11,
+        "eventType": "INGESTION",
+        "transactionId": "TX003",
+        "detailJson": "{\"status\":\"SUCCESS\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 12,
+        "eventType": "TAX_COMPUTATION",
+        "transactionId": "TX003",
+        "detailJson": "{\"expectedTax\":360.0000,\"complianceStatus\":\"COMPLIANT\",\"taxGap\":0.0000}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 13,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX003",
+        "detailJson": "{\"ruleKey\":\"HIGH_VALUE_TRANSACTION\",\"ruleName\":\"High-Value Transaction Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 14,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX003",
+        "detailJson": "{\"ruleKey\":\"REFUND_VALIDATION\",\"ruleName\":\"Refund Validation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 15,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX003",
+        "detailJson": "{\"ruleKey\":\"GST_SLAB_VIOLATION\",\"ruleName\":\"GST Slab Violation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 16,
+        "eventType": "INGESTION",
+        "transactionId": "TX004",
+        "detailJson": "{\"status\":\"SUCCESS\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 17,
+        "eventType": "TAX_COMPUTATION",
+        "transactionId": "TX004",
+        "detailJson": "{\"expectedTax\":7500.0000,\"complianceStatus\":\"COMPLIANT\",\"taxGap\":0.0000}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 18,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX004",
+        "detailJson": "{\"ruleKey\":\"HIGH_VALUE_TRANSACTION\",\"ruleName\":\"High-Value Transaction Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 19,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX004",
+        "detailJson": "{\"ruleKey\":\"REFUND_VALIDATION\",\"ruleName\":\"Refund Validation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 20,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX004",
+        "detailJson": "{\"ruleKey\":\"GST_SLAB_VIOLATION\",\"ruleName\":\"GST Slab Violation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 21,
+        "eventType": "INGESTION",
+        "transactionId": "TX005",
+        "detailJson": "{\"status\":\"SUCCESS\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 22,
+        "eventType": "TAX_COMPUTATION",
+        "transactionId": "TX005",
+        "detailJson": "{\"expectedTax\":90.0000,\"complianceStatus\":\"COMPLIANT\",\"taxGap\":1.0000}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 23,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX005",
+        "detailJson": "{\"ruleKey\":\"HIGH_VALUE_TRANSACTION\",\"ruleName\":\"High-Value Transaction Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 24,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX005",
+        "detailJson": "{\"ruleKey\":\"REFUND_VALIDATION\",\"ruleName\":\"Refund Validation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    },
+    {
+        "id": 25,
+        "eventType": "RULE_EXECUTION",
+        "transactionId": "TX005",
+        "detailJson": "{\"ruleKey\":\"GST_SLAB_VIOLATION\",\"ruleName\":\"GST Slab Violation Rule\"}",
+        "createdAt": "2026-02-23T22:24:11"
+    }
+]
+
