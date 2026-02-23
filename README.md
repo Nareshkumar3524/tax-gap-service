@@ -106,7 +106,7 @@ See [scripts/README.md](scripts/README.md) for MySQL setup and application confi
 ### 1. Upload transaction batch
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/transactions/batch \
+curl -X POST http://localhost:8080/api/v1/transactions/batch-save \
   -H "Content-Type: application/json" \
   -d @sample-transactions.json
 ```
